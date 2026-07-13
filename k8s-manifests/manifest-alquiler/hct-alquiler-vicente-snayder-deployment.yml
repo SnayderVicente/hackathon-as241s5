@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hct-alquiler-deployment
+  namespace: hct-alquiler-vicente-snayder
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hct-alquiler
+  template:
+    metadata:
+      labels:
+        app: hct-alquiler
+    spec:
+      containers:
+        - name: hct-alquiler-container
+          image: snaydervicente/hct-alquiler:latest
+          ports:
+            - containerPort: 8082
+          env:
+            - name: SPRING_DATA_MONGODB_URI
+              valueFrom:
+                secretKeyRef:
+                  name: hct-alquiler-secret
+                  key: MONGODB_URI
+            # Comunicación usando DNS interno de Kubernetes cruzando Namespaces:
+            - name: MICROSERVICIO_CLIENTE_URL
+              value: "http://hct-cliente-service.hct-cliente-vicente-snayder.svc.cluster.local:8081"
+            - name: MICROSERVICIO_VEHICULO_URL
+              value: "http://hct-vehiculo-service.hct-vehiculo-vicente-snayder.svc.cluster.local:8083"

@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hct-vehiculo-deployment
+  namespace: hct-vehiculo-vicente-snayder
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hct-vehiculo
+  template:
+    metadata:
+      labels:
+        app: hct-vehiculo
+    spec:
+      containers:
+        - name: hct-vehiculo-container
+          image: snaydervicente/hct-vehiculo:latest
+          ports:
+            - containerPort: 8083
+          env:
+            - name: SPRING_DATA_MONGODB_URI
+              valueFrom:
+                secretKeyRef:
+                  name: hct-vehiculo-secret
+                  key: MONGODB_URI
